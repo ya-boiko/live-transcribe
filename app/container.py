@@ -14,6 +14,7 @@ from app.adapters.views import UserView
 from app.service_layer import setup_command_bus
 from app.service_layer.services.jwt_token_service import JWTTokenService
 from app.service_layer.services.login_throttle import LoginThrottle
+from app.service_layer.services.transcription import TranscriptionService
 
 # Packages where dependency-injector resolves Provide[...].
 WIRE_PACKAGES: list[str] = ["app.rest_api"]
@@ -24,6 +25,10 @@ class Container(containers.DeclarativeContainer):
 
     config = providers.Configuration()
     speech_engine = providers.Singleton(VoskEngine, model_path=config.vosk_model_path)
+
+    transcription_service = providers.Factory(
+        TranscriptionService, create_recognizer=speech_engine.provided.create_recognizer
+    )
 
     # The password is percent-quoted here and in DatabaseSettings.url alike:
     # an unescaped '@' or '/' would otherwise break URL parsing.

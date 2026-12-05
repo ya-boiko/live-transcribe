@@ -25,7 +25,7 @@ APP__DEBUG=True uv run uvicorn --factory app.main:create_app --host 127.0.0.1 --
 
 ## Разработка
 
-WebSocket находится в [rest_api/audio/endpoints.py](app/rest_api/audio/endpoints.py). Он передаёт кадры в [сервис сессии](app/service_layer/services/transcription.py). [Адаптер Vosk](app/adapters/speech/vosk.py) загружает модель и вызывает декодер. [Доменная модель](app/domain/models/transcription.py) задаёт формат кадра и типы результатов. Для расшифровки достаточно запустить Python-процесс. Сервисы PostgreSQL и Redis используются в унаследованном модуле авторизации и его интеграционных тестах.
+WebSocket находится в [rest_api/audio/endpoints.py](app/rest_api/audio/endpoints.py). Адаптер [WebSocket](app/rest_api/audio/websocket.py) читает сообщения браузера и передаёт поток кадров в [сервис сессии](app/service_layer/services/transcription.py). [Адаптер Vosk](app/adapters/speech/vosk.py) загружает модель и вызывает декодер. [Доменная модель](app/domain/models/transcription.py) задаёт формат кадра и типы результатов. Для расшифровки достаточно запустить Python-процесс. Сервисы PostgreSQL и Redis используются в унаследованном модуле авторизации и его интеграционных тестах.
 
 ```bash
 make lint

@@ -1,8 +1,8 @@
-"""One ordered recognition session per audio stream."""
+"""Run an ordered recognition session for a stream of PCM frames."""
 
 import asyncio
-from collections.abc import Callable
-from typing import Protocol
+from collections.abc import AsyncIterable, AsyncIterator, Callable
+from typing import Literal, Protocol
 
 from app.domain.models.transcription import Transcript, validate_frame
 
@@ -12,17 +12,25 @@ class SpeechRecognizer(Protocol):
     def finish(self) -> str: ...
 
 
-class TranscriptionSession:
-    def __init__(self, recognizer: SpeechRecognizer) -> None:
-        self.recognizer = recognizer
+class RecognizerUnavailable(Exception):
+    pass
 
-    @classmethod
-    async def start(cls, factory: Callable[[], SpeechRecognizer]) -> TranscriptionSession:
-        return cls(await asyncio.to_thread(factory))
 
-    async def accept(self, frame: bytes) -> Transcript:
-        validate_frame(frame)
-        return await asyncio.to_thread(self.recognizer.accept, frame)
+class TranscriptionService:
+    def __init__(self, create_recognizer: Callable[[], SpeechRecognizer]) -> None:
+        self.create_recognizer = create_recognizer
 
-    async def finish(self) -> Transcript:
-        return Transcript("done", await asyncio.to_thread(self.recognizer.finish))
+    async def stream(
+        self, frames: AsyncIterable[bytes]
+    ) -> AsyncIterator[Literal["ready"] | Transcript]:
+        try:
+            recognizer = await asyncio.to_thread(self.create_recognizer)
+        except Exception as exc:
+            raise RecognizerUnavailable from exc
+
+        yield "ready"
+        async for frame in frames:
+            validate_frame(frame)
+            yield await asyncio.to_thread(recognizer.accept, frame)
+
+        yield Transcript("done", await asyncio.to_thread(recognizer.finish))
