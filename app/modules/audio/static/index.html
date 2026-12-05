@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расшифровка речи</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#172e29;font:17px/1.6 "Inter",system-ui,sans-serif}
+main{width:min(90%,700px);margin:9vh auto}h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.08;letter-spacing:-.05em}
+section{margin:2rem 0;background:white;border:1px solid #c8d3c8;border-radius:12px;padding:1.5rem;min-height:12rem}
+h2{font-size:1rem;margin:0 0 1rem}button{background:#15523e;color:white;border:0;border-radius:7px;padding:.8rem 1.3rem;font:inherit;cursor:pointer}
+button:disabled{opacity:.55}#partial,small{color:#53675d}#final{white-space:pre-line}
+</style><main><h1>Расшифровка речи</h1><p>Говорите по-русски. После паузы фраза появится в расшифровке.</p>
+<button id="toggle">Начать запись</button> <span role="status" id="status"></span>
+<section><h2>Расшифровка</h2><span id="final"></span> <em id="partial"></em></section>
+<small id="metric">До первых слов —</small></main><script type="module" src="/client.js"></script></html>

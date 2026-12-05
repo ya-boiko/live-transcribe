@@ -1,0 +1,32 @@
+# Тот же набор проверок, что и в .github/workflows/ci.yml.
+# Производный проект удаляет ненужный конфиг при старте.
+default:
+  image: ghcr.io/astral-sh/uv:python3.14-bookworm
+  before_script:
+    - uv sync --frozen
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  TESTCONTAINERS_HOST_OVERRIDE: docker
+
+stages:
+  - check
+
+lint:
+  stage: check
+  script:
+    - uv run ruff check app/ tests/ alembic/
+    - uv run ruff format --check app/ tests/ alembic/
+
+typecheck:
+  stage: check
+  script:
+    - uv run pyright
+
+test:
+  stage: check
+  services:
+    - docker:dind
+  script:
+    - uv run pytest tests/ -q

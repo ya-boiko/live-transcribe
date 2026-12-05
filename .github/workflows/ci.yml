@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установить uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Синхронизировать зависимости
+        run: uv sync --frozen
+
+      - name: Линтер
+        run: uv run ruff check app/ tests/ alembic/
+
+      - name: Форматтер
+        run: uv run ruff format --check app/ tests/ alembic/
+
+      - name: Типы
+        run: uv run pyright
+
+      - name: Тесты
+        run: uv run pytest tests/ -q

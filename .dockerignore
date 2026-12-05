@@ -1,0 +1,79 @@
+# Python bytecode and compiled files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Test, cache, and coverage files
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+.cache/
+.tox/
+.nox/
+.mypy_cache/
+pytestdebug.log
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Development and experimental scripts
+dev_scripts/
+sandbox/
+tmp/
+_playground/
+*.ipynb_checkpoints
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker and container configs
+.devcontainer/
+.docker/
+docker-compose.override.yml
+Dockerfile
+Dockerfile.*
+
+# Environment files and secrets
+.env
+.env.*
+
+# Version control and documentation
+.git/
+.gitignore
+.gitattributes
+README.md
+CHANGELOG.md
+LICENSE
+
+# Build, distribution, and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+*.log
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.old
+
+# Claude Code
+.claude/
+CLAUDE.md
+
+# dotenvx
+.dotenvx/
+
+# Ruff
+.pre-commit-config.yaml*
+ruff.toml
