@@ -41,3 +41,17 @@ def test_unknown_module_name_stops_startup(monkeypatch: pytest.MonkeyPatch) -> N
 
     with pytest.raises(ValueError, match="nope"):
         create_app()
+
+
+@pytest.mark.parametrize(
+    ("path", "marker"),
+    [
+        ("/", "<!doctype html>"),
+        ("/client.js", "new WebSocket"),
+        ("/capture.js", "registerProcessor"),
+    ],
+)
+def test_audio_static_files(client, path, marker):
+    response = client.get(path)
+    assert response.status_code == 200
+    assert marker in response.text

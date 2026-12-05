@@ -2,8 +2,10 @@
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app import rest_api
 from app.adapters.orm import bind_mappers
@@ -44,12 +46,20 @@ def create_app() -> FastAPI:
     app.include_router(rest_api.system_router)
     app.include_router(rest_api.auth_router)
 
-    if "audio" in settings.modules.enabled:
+    audio_enabled = "audio" in settings.modules.enabled
+    if audio_enabled:
         app.include_router(audio_router)
 
     plugins = [name for name in settings.modules.enabled if name != "audio"]
     for router in load_enabled(container, plugins):
         app.include_router(router)
+
+    if audio_enabled:
+        # Last, HTTP-only: serve the UI at / after all API routes have matched.
+        directory = Path(__file__).parent / "rest_api" / "audio" / "static"
+        app.add_route(
+            "/{path:path}", StaticFiles(directory=directory, html=True), methods=["GET", "HEAD"]
+        )
 
     # Add middleware (ASGI order: last added = outermost)
     session_factory = container.db_session_factory()
