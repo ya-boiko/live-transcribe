@@ -57,7 +57,7 @@ def create_app() -> FastAPI:
 
     if audio_enabled:
         # Last, HTTP-only: serve the UI at / after all API routes have matched.
-        directory = Path(__file__).parent / "rest_api" / "audio" / "static"
+        directory = Path(__file__).resolve().parents[1] / "static"
         app.router.routes.append(
             Route(
                 "/{path:path}",
