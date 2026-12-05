@@ -6,6 +6,7 @@ from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, WebSocket
 from fastapi.responses import FileResponse
 
+from app.rest_api.audio.dependencies import require_allowed_origin
 from app.rest_api.audio.websocket import serve_transcription
 from app.service_layer.services.transcription import TranscriptionService
 
@@ -28,7 +29,7 @@ def client():
     return FileResponse(assets / "client.js", media_type="text/javascript")
 
 
-@router.websocket("/ws/transcribe")
+@router.websocket("/ws/transcribe", dependencies=[Depends(require_allowed_origin)])
 @inject
 async def transcribe(
     socket: WebSocket,

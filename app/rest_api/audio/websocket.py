@@ -3,7 +3,6 @@
 import asyncio
 import logging
 from collections.abc import AsyncIterator
-from urllib.parse import urlsplit
 
 from fastapi import WebSocket, WebSocketDisconnect
 
@@ -22,10 +21,6 @@ async def receive_frames(socket: WebSocket) -> AsyncIterator[bytes]:
 
 
 async def serve_transcription(socket: WebSocket, service: TranscriptionService) -> None:
-    origin = socket.headers.get("origin")
-    if origin and urlsplit(origin).netloc != socket.headers.get("host"):
-        await socket.close(code=1008)
-        return
     await socket.accept()
     try:
         async for event in service.stream(receive_frames(socket)):

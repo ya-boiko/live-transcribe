@@ -53,3 +53,20 @@ def test_invalid_frame(client, frame):
         with pytest.raises(WebSocketDisconnect) as error:
             socket.receive_json()
         assert error.value.code == 1003
+
+
+def test_matching_origin_can_connect_on_custom_port(client):
+    headers = {"host": "localhost:9010", "origin": "http://localhost:9010"}
+    with client.websocket_connect("/ws/transcribe", headers=headers) as socket:
+        assert socket.receive_json() == {"type": "ready"}
+
+
+@pytest.mark.parametrize("origin", ["http://other.example:9010", "http://localhost:9011"])
+def test_origin_with_different_host_or_port_is_rejected(client, origin):
+    headers = {"host": "localhost:9010", "origin": origin}
+    with (
+        pytest.raises(WebSocketDisconnect) as error,
+        client.websocket_connect("/ws/transcribe", headers=headers),
+    ):
+        pytest.fail("Unexpected accepted connection")
+    assert error.value.code == 1008
