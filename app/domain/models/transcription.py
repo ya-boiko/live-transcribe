@@ -3,13 +3,11 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from app.domain.exceptions import InvalidAudioFrame
+
 SAMPLE_RATE = 16_000
 MAX_FRAME_SAMPLES = SAMPLE_RATE // 10
 BYTES_PER_SAMPLE = 2
-
-
-class InvalidAudioFrame(ValueError):
-    pass
 
 
 def validate_frame(frame: bytes) -> None:

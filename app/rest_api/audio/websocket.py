@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator
 
 from fastapi import WebSocket, WebSocketDisconnect
 
-from app.domain.models.transcription import InvalidAudioFrame
+from app.domain.exceptions import InvalidAudioFrame
 from app.service_layer.services.transcription import RecognizerUnavailable, TranscriptionService
 
 

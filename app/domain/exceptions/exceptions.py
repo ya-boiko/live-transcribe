@@ -5,6 +5,10 @@ class DomainException(Exception):
     """Base exception for all domain-related errors."""
 
 
+class InvalidAudioFrame(DomainException, ValueError):
+    """A PCM frame has an invalid sample count or byte alignment."""
+
+
 class ValidationError(DomainException):
     """Raised when validation of user data fails."""
 
