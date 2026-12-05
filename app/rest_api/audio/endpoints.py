@@ -7,10 +7,10 @@ from app.rest_api.audio.dependencies import require_allowed_origin
 from app.rest_api.audio.websocket import serve_transcription
 from app.service_layer.services.transcription import TranscriptionService
 
-router = APIRouter()
+router = APIRouter(prefix="/audio")
 
 
-@router.websocket("/ws/transcribe", dependencies=[Depends(require_allowed_origin)])
+@router.websocket("/transcribe", dependencies=[Depends(require_allowed_origin)])
 @inject
 async def transcribe(
     socket: WebSocket,

@@ -28,7 +28,7 @@ button.onclick = async () => {
     await context.audioWorklet.addModule("/capture.js");
     const source = context.createMediaStreamSource(stream);
     const node = new AudioWorkletNode(context, "pcm-capture", {channelCount: 1, channelCountMode: "explicit"});
-    socket = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/transcribe");
+    socket = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/audio/transcribe");
     socket.onclose = e => cleanup(e.code === 1011 ? "Модель недоступна. Проверьте настройки сервера." : "Соединение прервано.");
     socket.onerror = () => cleanup("Ошибка соединения.");
     socket.onmessage = ({data}) => {
