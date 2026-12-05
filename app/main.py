@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.routing import Route
 
 from app import rest_api
 from app.adapters.orm import bind_mappers
@@ -57,8 +58,13 @@ def create_app() -> FastAPI:
     if audio_enabled:
         # Last, HTTP-only: serve the UI at / after all API routes have matched.
         directory = Path(__file__).parent / "rest_api" / "audio" / "static"
-        app.add_route(
-            "/{path:path}", StaticFiles(directory=directory, html=True), methods=["GET", "HEAD"]
+        app.router.routes.append(
+            Route(
+                "/{path:path}",
+                StaticFiles(directory=directory, html=True),
+                methods=["GET"],
+                include_in_schema=False,
+            )
         )
 
     # Add middleware (ASGI order: last added = outermost)
