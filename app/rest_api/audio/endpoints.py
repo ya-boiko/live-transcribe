@@ -2,10 +2,12 @@
 
 from pathlib import Path
 
-from fastapi import APIRouter, WebSocket
+from dependency_injector.wiring import Provide, inject
+from fastapi import APIRouter, Depends, WebSocket
 from fastapi.responses import FileResponse
 
 from app.rest_api.audio.websocket import serve_transcription
+from app.service_layer.services.transcription import TranscriptionService
 
 router = APIRouter()
 assets = Path(__file__).with_name("static")
@@ -27,5 +29,9 @@ def client():
 
 
 @router.websocket("/ws/transcribe")
-async def transcribe(socket: WebSocket) -> None:
-    await serve_transcription(socket, socket.app.state.container.transcription_service())
+@inject
+async def transcribe(
+    socket: WebSocket,
+    service: TranscriptionService = Depends(Provide["transcription_service"]),
+) -> None:
+    await serve_transcription(socket, service)
