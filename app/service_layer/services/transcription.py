@@ -2,9 +2,9 @@
 
 import asyncio
 from collections.abc import AsyncIterable, AsyncIterator, Callable
-from typing import Literal, Protocol
+from typing import Protocol
 
-from app.domain.models.transcription import Transcript, validate_frame
+from app.domain.models.transcription import StreamSignal, Transcript, validate_frame
 
 
 class SpeechRecognizer(Protocol):
@@ -22,13 +22,13 @@ class TranscriptionService:
 
     async def stream(
         self, frames: AsyncIterable[bytes]
-    ) -> AsyncIterator[Literal["ready"] | Transcript]:
+    ) -> AsyncIterator[StreamSignal | Transcript]:
         try:
             recognizer = await asyncio.to_thread(self.create_recognizer)
         except Exception as exc:
             raise RecognizerUnavailable from exc
 
-        yield "ready"
+        yield StreamSignal.READY
         async for frame in frames:
             validate_frame(frame)
             yield await asyncio.to_thread(recognizer.accept, frame)

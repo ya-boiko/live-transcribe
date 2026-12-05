@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 from fastapi import WebSocket, WebSocketDisconnect
 
 from app.domain.exceptions import InvalidAudioFrame
+from app.domain.models.transcription import StreamSignal
 from app.service_layer.services.transcription import RecognizerUnavailable, TranscriptionService
 
 
@@ -24,8 +25,8 @@ async def serve_transcription(socket: WebSocket, service: TranscriptionService) 
     await socket.accept()
     try:
         async for event in service.stream(receive_frames(socket)):
-            if event == "ready":
-                await socket.send_json({"type": "ready"})
+            if isinstance(event, StreamSignal):
+                await socket.send_json({"type": event.value})
             else:
                 await socket.send_json({"type": event.kind, "text": event.text})
         await socket.close()
