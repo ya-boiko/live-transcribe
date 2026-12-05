@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from app.adapters.orm import SqlAlchemyUnitOfWork
 from app.adapters.orm.session_context import get_request_db_session
 from app.adapters.security import BcryptPasswordHasher
+from app.adapters.speech.vosk import VoskEngine
 from app.adapters.views import UserView
 from app.service_layer import setup_command_bus
 from app.service_layer.services.jwt_token_service import JWTTokenService
@@ -22,6 +23,7 @@ class Container(containers.DeclarativeContainer):
     """Application dependency injection container."""
 
     config = providers.Configuration()
+    speech_engine = providers.Singleton(VoskEngine, model_path=config.vosk_model_path)
 
     # The password is percent-quoted here and in DatabaseSettings.url alike:
     # an unescaped '@' or '/' would otherwise break URL parsing.

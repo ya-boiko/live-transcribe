@@ -1,15 +1,15 @@
 import json
 
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from app.modules import audio
+from app.adapters.speech import vosk
+from app.main import create_app
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, tmp_path):
     class Recognizer:
         def __init__(self, model, rate):
             assert rate == 16000
@@ -28,11 +28,11 @@ def client(monkeypatch):
         def FinalResult(self):
             return json.dumps({"text": "three"})
 
-    monkeypatch.setattr(audio, "load_model", object)
-    monkeypatch.setattr("vosk.KaldiRecognizer", Recognizer)
-    app = FastAPI()
-    app.include_router(audio.router)
-    return TestClient(app)
+    monkeypatch.setenv("VOSK_MODEL_PATH", str(tmp_path))
+    monkeypatch.setattr(vosk, "Model", lambda path: object())
+    monkeypatch.setattr(vosk, "KaldiRecognizer", Recognizer)
+    with TestClient(create_app()) as test_client:
+        yield test_client
 
 
 def test_partial_final_and_flush(client):

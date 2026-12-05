@@ -1,0 +1,24 @@
+"""Audio format and recognition results shared across speech engines."""
+
+from dataclasses import dataclass
+from typing import Literal
+
+SAMPLE_RATE = 16_000
+MAX_FRAME_SAMPLES = SAMPLE_RATE // 10
+BYTES_PER_SAMPLE = 2
+
+
+class InvalidAudioFrame(ValueError):
+    pass
+
+
+def validate_frame(frame: bytes) -> None:
+    samples, remainder = divmod(len(frame), BYTES_PER_SAMPLE)
+    if remainder or not 1 <= samples <= MAX_FRAME_SAMPLES:
+        raise InvalidAudioFrame(f"Expected 1-{MAX_FRAME_SAMPLES} PCM16 samples")
+
+
+@dataclass(frozen=True)
+class Transcript:
+    kind: Literal["partial", "final", "done"]
+    text: str

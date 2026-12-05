@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from urllib.parse import quote
 
 from pydantic import BaseModel, Field, model_validator
@@ -118,6 +119,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    vosk_model_path: Path = Path("models/vosk-model-small-ru-0.22")
     app: AppSettings = AppSettings()
     logging: LoggingSettings = LoggingSettings()
     sentry: SentrySettings = SentrySettings()

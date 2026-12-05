@@ -9,6 +9,7 @@ from app import rest_api
 from app.adapters.orm import bind_mappers
 from app.container import Container, wire_container
 from app.modules import load_enabled
+from app.rest_api.audio import router as audio_router
 from app.rest_api.exc_handlers import get_exception_handlers
 from app.rest_api.middleware import DbSessionMiddleware
 from app.settings import Settings
@@ -43,7 +44,11 @@ def create_app() -> FastAPI:
     app.include_router(rest_api.system_router)
     app.include_router(rest_api.auth_router)
 
-    for router in load_enabled(container, settings.modules.enabled):
+    if "audio" in settings.modules.enabled:
+        app.include_router(audio_router)
+
+    plugins = [name for name in settings.modules.enabled if name != "audio"]
+    for router in load_enabled(container, plugins):
         app.include_router(router)
 
     # Add middleware (ASGI order: last added = outermost)
