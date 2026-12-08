@@ -1,0 +1,8 @@
+__HOST__ {
+	basic_auth bcrypt {
+		demo __PASSWORD_HASH__
+	}
+	reverse_proxy live-transcribe:8000 {
+		header_up -Authorization
+	}
+}

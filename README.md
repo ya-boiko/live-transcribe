@@ -33,3 +33,12 @@ make typecheck
 make test-unit
 make test  # полный набор с Docker
 ```
+
+## HTTPS-демо с Basic Auth
+
+Для публикации за Caddy используйте `deploy/compose.yaml` и `deploy/site.caddy.template`.
+Установите модель командой `./scripts/fetch-model.sh`, задайте случайный `JWT__SECRET_KEY` в локальном `.env`,
+создайте Docker-сеть `live-transcribe-ingress` и подключите к ней контейнер Caddy.
+Команда `docker compose -f deploy/compose.yaml up -d --build` запускает сервис без публикации порта на хосте.
+В шаблоне сайта подставьте домен и bcrypt-хеш пароля, созданный через `caddy hash-password --algorithm bcrypt`.
+После подключения конфигурации сайта Caddy запрашивает логин `demo` и пароль для страницы и WebSocket.

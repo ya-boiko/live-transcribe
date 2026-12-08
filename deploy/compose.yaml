@@ -1,0 +1,27 @@
+name: live-transcribe
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: live-transcribe
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      VOSK_MODEL_PATH: /models/vosk-model-small-ru-0.22
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - ../models:/models:ro
+    networks:
+      - ingress
+    cpus: 1
+    mem_limit: 768m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+networks:
+  ingress:
+    name: live-transcribe-ingress
+    external: true
